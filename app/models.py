@@ -16,6 +16,7 @@ class Project(Base):
     __tablename__ = "projects"
 
     id = Column(Integer, primary_key = True, nullable = False)
+    project_code = Column(String, unique = True, index = True, nullable = False)
     client_name = Column(String, nullable = False)
     client_email = Column(String, nullable = False)
     client_phone = Column(String, nullable = False)
