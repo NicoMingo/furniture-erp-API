@@ -31,3 +31,14 @@ def list_materials(db: Session = Depends(get_db), current_user: models.User = De
     list_of_materials = db.query(models.Material).all()
 
     return list_of_materials
+
+@router.get("/{id}", response_model = schemas.MaterialsOut)
+def get_specific_material(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
+
+    material = db.query(models.Material).filter(models.Material.id == id).first()
+
+    if material is None:
+        raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = "The requested material was not found")
+    
+    return material
+
