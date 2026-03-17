@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security.oauth2 import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from ..database import get_db
 from .. import schemas, oauth2, models, utils
@@ -29,3 +30,20 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db.refresh(new_user)
 
     return new_user
+
+@router.post("/login", status_code = status.HTTP_202_ACCEPTED)
+def login(user_credentials: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+
+    # Remember the variable in which the email is stored is called "username" due to the OAuth2PasswordRequestForm
+    search_user = db.query(models.User).filter(models.User.email == user_credentials.username).first()
+
+    if search_user is None:
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid Credentials")
+    
+    if utils.verify(user_credentials.password, search_user.password) is False:
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid Credentials")
+    
+    jwt = oauth2.create_access_token({"user_id": search_user.id})
+
+    return {"access_token": jwt, "token_type": "bearer"}
+
