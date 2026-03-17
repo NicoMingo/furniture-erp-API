@@ -42,3 +42,21 @@ def get_specific_material(id: int, db: Session = Depends(get_db), current_user: 
     
     return material
 
+@router.put("/{id}", response_model = schemas.MaterialsOut)
+def update_material(id: int, material: schemas.MaterialsCreate, db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
+
+    search_material = db.query(models.Material).filter(models.Material.id == id)
+
+    material_to_update = search_material.first()
+
+    if material_to_update is None:
+        raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = "The requested material was not found")
+    
+    if current_user.id != material_to_update.owner_id:
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "You are unauthorized to perform this action")
+    
+    search_material.update(material.model_dump(), synchronize_session = False)
+
+    db.commit()
+
+    return search_material.first()
