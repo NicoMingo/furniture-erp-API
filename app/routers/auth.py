@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security.oauth2 import OAuth2PasswordRequestForm
+from typing import List
 from sqlalchemy.orm import Session
 from ..database import get_db
 from .. import schemas, oauth2, models, utils
@@ -47,3 +48,7 @@ def login(user_credentials: OAuth2PasswordRequestForm = Depends(), db: Session =
 
     return {"access_token": jwt, "token_type": "bearer"}
 
+@router.get("/me", status_code = status.HTTP_200_OK, response_model = schemas.UserOut)
+def show_user_information(current_user: schemas.UserOut = Depends(oauth2.get_current_user), db: Session = Depends(get_db)):
+
+    return current_user
