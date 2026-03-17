@@ -1,0 +1,25 @@
+from fastapi import APIRouter, HTTPException, status, Depends
+from sqlalchemy.orm import Session
+from ..database import get_db
+from .. import schemas, models, oauth2
+
+router = APIRouter(
+    prefix = "/materials",
+    tags = ["Materials"]
+)
+
+@router.post("/", status_code = status.HTTP_201_CREATED, response_model = schemas.MaterialsOut)
+def add_material(material: schemas.MaterialsCreate, current_user: models.User = Depends(oauth2.get_current_user), db: Session = Depends(get_db)):
+
+    search_material = db.query(models.Material).filter(models.Material.name == material.name).first()
+
+    if search_material is not None:
+        raise HTTPException(status_code = status.HTTP_409_CONFLICT, detail = "This material is already in the database.")
+    
+    new_material = models.Material(owner_id = current_user.id, **material.model_dump())
+
+    db.add(new_material)
+    db.commit()
+    db.refresh(new_material)
+
+    return new_material

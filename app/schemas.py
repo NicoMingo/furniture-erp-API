@@ -44,6 +44,8 @@ class MaterialsCreate(BaseModel):
 
 class MaterialsOut(MaterialsCreate):
     id: int
+    owner: UserOut
+    owner_id: int
     created_at: datetime
     model_config = {"from_attributes": True}
 

@@ -42,5 +42,7 @@ class Material(Base):
     unit = Column(String, nullable = False)
     cost_per_unit = Column(Float, nullable = False)
     supplier = Column(String, nullable = False)
+    owner = relationship("User")
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete = "RESTRICT"), nullable = True)
     created_at = Column(TIMESTAMP(timezone = True), nullable = False, server_default = text("now()"))
     updated_at = Column(TIMESTAMP(timezone = True), nullable = False, server_default = text("now()"), onupdate = text("now()"))
