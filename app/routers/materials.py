@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, HTTPException, status, Depends, Response
 from sqlalchemy.orm import Session
 from typing import List
 from ..database import get_db
@@ -60,3 +60,20 @@ def update_material(id: int, material: schemas.MaterialsCreate, db: Session = De
     db.commit()
 
     return search_material.first()
+
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_material(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
+
+    material_query = db.query(models.Material).filter(models.Material.id == id)
+
+    material_to_delete = material_query.first()
+
+    if material_to_delete is None:
+        raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = "The requested material was not found")
+    
+    if current_user.id != material_to_delete.owner_id:
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "You are unauthorized to perform this action")
+    
+    material_query.delete(synchronize_session = False)
+    db.commit()
+    return Response(status_code = status.HTTP_204_NO_CONTENT)
