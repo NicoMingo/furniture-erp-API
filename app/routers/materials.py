@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Depends
 from sqlalchemy.orm import Session
+from typing import List
 from ..database import get_db
 from .. import schemas, models, oauth2
 
@@ -23,3 +24,10 @@ def add_material(material: schemas.MaterialsCreate, current_user: models.User = 
     db.refresh(new_material)
 
     return new_material
+
+@router.get("/", response_model = List[schemas.MaterialsOut])
+def list_materials(db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
+
+    list_of_materials = db.query(models.Material).all()
+
+    return list_of_materials
