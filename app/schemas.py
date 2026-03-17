@@ -31,6 +31,7 @@ class ProjectCreate(BaseModel):
 
 class ProjectOut(ProjectCreate):
     id: int
+    project_code: str
     created_at: datetime
     model_config = {"from_attributes": True}
 
