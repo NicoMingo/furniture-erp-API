@@ -32,6 +32,8 @@ class ProjectCreate(BaseModel):
 class ProjectOut(ProjectCreate):
     id: int
     project_code: str
+    user_who_took_order: UserOut
+    user_who_took_order_id: int
     created_at: datetime
     model_config = {"from_attributes": True}
 
