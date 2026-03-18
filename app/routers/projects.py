@@ -41,3 +41,13 @@ def list_projects(db: Session = Depends(get_db), current_user: models.User = Dep
     projects_list = projects_query.limit(limit).offset(skip).all()
 
     return projects_list
+
+@router.get("/{id}", response_model = schemas.ProjectOut)
+def get_specific_project(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
+
+    project = db.query(models.Project).filter(models.Project.id == id).first()
+
+    if project is None:
+        raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = "The project with the requested ID doesn't exist")
+
+    return project
