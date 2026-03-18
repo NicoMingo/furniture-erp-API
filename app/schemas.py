@@ -37,7 +37,7 @@ class ProjectOut(ProjectCreate):
     created_at: datetime
     model_config = {"from_attributes": True}
 
-class MaterialsCreate(BaseModel):
+class MaterialCreate(BaseModel):
     name: str
     type: str
     quantity: float
@@ -45,7 +45,7 @@ class MaterialsCreate(BaseModel):
     cost_per_unit: float
     supplier: str
 
-class MaterialsOut(MaterialsCreate):
+class MaterialOut(MaterialCreate):
     id: int
     owner: UserOut
     owner_id: int

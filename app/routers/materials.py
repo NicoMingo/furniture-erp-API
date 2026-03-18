@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Depends, Response
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 from ..database import get_db
 from .. import schemas, models, oauth2
 
@@ -9,8 +9,8 @@ router = APIRouter(
     tags = ["Materials"]
 )
 
-@router.post("/", status_code = status.HTTP_201_CREATED, response_model = schemas.MaterialsOut)
-def add_material(material: schemas.MaterialsCreate, current_user: models.User = Depends(oauth2.get_current_user), db: Session = Depends(get_db)):
+@router.post("/", status_code = status.HTTP_201_CREATED, response_model = schemas.MaterialOut)
+def add_material(material: schemas.MaterialCreate, current_user: models.User = Depends(oauth2.get_current_user), db: Session = Depends(get_db)):
 
     search_material = db.query(models.Material).filter(models.Material.name == material.name).first()
 
@@ -25,14 +25,19 @@ def add_material(material: schemas.MaterialsCreate, current_user: models.User = 
 
     return new_material
 
-@router.get("/", response_model = List[schemas.MaterialsOut])
-def list_materials(db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
+@router.get("/", response_model = List[schemas.MaterialOut])
+def list_materials(db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user), limit: int = 10, skip: int = 0, name: Optional[str] = None):
 
-    list_of_materials = db.query(models.Material).all()
+    materials_query = db.query(models.Material)
 
-    return list_of_materials
+    if name:
+        materials_query = materials_query.filter(models.Material.name.contains(name))
 
-@router.get("/{id}", response_model = schemas.MaterialsOut)
+    list_materials = materials_query.limit(limit).offset(skip).all()
+
+    return list_materials
+
+@router.get("/{id}", response_model = schemas.MaterialOut)
 def get_specific_material(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
 
     material = db.query(models.Material).filter(models.Material.id == id).first()
@@ -42,8 +47,8 @@ def get_specific_material(id: int, db: Session = Depends(get_db), current_user: 
     
     return material
 
-@router.put("/{id}", response_model = schemas.MaterialsOut)
-def update_material(id: int, material: schemas.MaterialsCreate, db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
+@router.put("/{id}", response_model = schemas.MaterialOut)
+def update_material(id: int, material: schemas.MaterialCreate, db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
 
     search_material = db.query(models.Material).filter(models.Material.id == id)
 
