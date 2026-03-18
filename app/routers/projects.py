@@ -1,5 +1,5 @@
 import uuid
-from fastapi import APIRouter, status, HTTPException, Depends
+from fastapi import APIRouter, status, HTTPException, Depends, Response
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from .. import schemas, models, oauth2
@@ -69,3 +69,20 @@ def update_project(id: int, update_request: schemas.ProjectCreate, db: Session =
     db.commit()
 
     return project_query.first()
+
+@router.delete("/{id}", status_code = status.HTTP_204_NO_CONTENT)
+def delete_project(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
+    project_query = db.query(models.Project).filter(models.Project.id == id)
+
+    project_to_delete = project_query.first()
+
+    if project_to_delete is None:
+        raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = "The project with the requested ID doesn't exist")
+
+    if project_to_delete.user_who_took_order_id != current_user.id:
+        raise HTTPException(status_code = status.HTTP_403_FORBIDDEN, detail = "You are not allowed to perform this action.")
+    
+    project_query.delete(synchronize_session = False)
+    db.commit()
+
+    return Response(status_code = status.HTTP_204_NO_CONTENT)
