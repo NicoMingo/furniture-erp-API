@@ -51,3 +51,21 @@ def get_specific_project(id: int, db: Session = Depends(get_db), current_user: m
         raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = "The project with the requested ID doesn't exist")
 
     return project
+
+@router.put("/{id}", response_model = schemas.ProjectOut)
+def update_project(id: int, update_request: schemas.ProjectCreate, db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user)):
+
+    project_query = db.query(models.Project).filter(models.Project.id == id)
+
+    project_to_update = project_query.first()
+
+    if project_to_update is None:
+        raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = "The project with the requested ID doesn't exist")
+
+    if project_to_update.user_who_took_order_id != current_user.id:
+        raise HTTPException(status_code = status.HTTP_403_FORBIDDEN, detail = "You are not allowed to perform this action.")
+    
+    project_query.update(update_request.model_dump())
+    db.commit()
+
+    return project_query.first()
