@@ -1,5 +1,6 @@
 import uuid
 from fastapi import APIRouter, status, HTTPException, Depends
+from typing import List, Optional
 from sqlalchemy.orm import Session
 from .. import schemas, models, oauth2
 from ..database import get_db
@@ -22,3 +23,21 @@ def create_project(project: schemas.ProjectCreate, db: Session = Depends(get_db)
     db.refresh(new_project)
 
     return new_project
+
+@router.get("/", response_model = List[schemas.ProjectOut])
+def list_projects(db: Session = Depends(get_db), current_user: models.User = Depends(oauth2.get_current_user),  limit: int = 10, skip: int = 0, search: Optional[str] = "", status: Optional[str] = None, client_name: Optional[str] = None):
+
+    projects_query = db.query(models.Project)
+
+    if search:
+        projects_query = projects_query.filter(models.Project.description.contains(search))
+    
+    if status:
+        projects_query = projects_query.filter(models.Project.status == status)
+    
+    if client_name:
+        projects_query = projects_query.filter(models.Project.client_name.contains(client_name))
+
+    projects_list = projects_query.limit(limit).offset(skip).all()
+
+    return projects_list
