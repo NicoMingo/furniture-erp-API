@@ -1,40 +1,66 @@
-Maderera ERP - API Engine
-A robust backend service for industrial woodworking inventory and quotation management. Built with FastAPI and PostgreSQL.
+# Maderera ERP — API Engine
 
-Technical Features
-Authentication: OAuth2 implementation with JWT tokens and Bcrypt password hashing.
+A robust backend service for industrial woodworking inventory and quotation management, built with **FastAPI** and **PostgreSQL**.
 
-Database Management: Relational persistence via SQLAlchemy; schema migrations managed with Alembic.
+---
 
-Project Module: UUID-based code generation (COT-XXXXX) and ownership-based access control (403 Forbidden).
+## ⚙️ Technical Features
 
-Inventory Module: Resource pagination for memory optimization and dynamic filtering.
+| Feature | Description |
+|---|---|
+| **Authentication** | OAuth2 with JWT tokens and Bcrypt password hashing |
+| **Database Management** | Relational persistence via SQLAlchemy; migrations with Alembic |
+| **Project Module** | UUID-based code generation (`COT-XXXXX`) and ownership-based access control (`403 Forbidden`) |
+| **Inventory Module** | Resource pagination for memory optimization and dynamic filtering |
+| **Data Integrity** | `SET NULL` foreign key constraints to preserve inventory history upon user deletion |
 
-Data Integrity: SET NULL foreign key constraints to preserve inventory history upon user deletion.
+---
 
-Prerequisites
-Python 3.10+
+## 📋 Prerequisites
 
-PostgreSQL instance running.
+- Python 3.10+
+- PostgreSQL instance running
 
-Quick Start
+---
 
-Clone and Setup:
-git clone <repo-url>
+## 🚀 Quick Start
+
+**1. Clone and setup**
+```bash
+git clone <your-repo-url>
+cd maderera-erp-api
 python -m venv venv
-source venv/bin/activate  # venv\Scripts\activate on Windows
+source venv/bin/activate  # Windows: venv\Scripts\activate
+```
 
-Install Dependencies:
+**2. Install dependencies**
+```bash
 pip install -r requirements.txt
-Environment Variables:
-Create a .env file containing DB credentials, SECRET_KEY, and ALGORITHM.
+```
 
-Database Deployment
+**3. Configure environment variables**
 
-To build the table structure and relationships:
+Create a `.env` file in the root directory:
+```env
+DB_CREDENTIALS=your_postgres_uri
+SECRET_KEY=your_secret_key
+ALGORITHM=HS256
+```
+
+---
+
+## 🗄️ Database Setup
+
+```bash
 alembic upgrade head
+```
 
-Execution
+---
+
+## ▶️ Run the server
+
+```bash
 uvicorn app.main:app --reload
+```
 
-Interactive documentation is available at /docs.
+API documentation available at **`/docs`** (Swagger UI).
